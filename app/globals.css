@@ -1,0 +1,36 @@
+@import "tailwindcss";
+
+/* Mirrors replica/design/tokens.json. Change values there and here together. */
+@theme {
+  --color-bg: #ffffff;
+  --color-surface: #f5f5f4;
+  --color-border: #e7e5e4;
+  --color-border-input: #78716c;
+  --color-text: #1c1917;
+  --color-muted: #57534e;
+  --color-accent: #0f766e;
+  --color-accent-hover: #115e59;
+  --color-on-accent: #ffffff;
+  --color-danger: #b91c1c;
+  --color-success: #15803d;
+  --font-sans: var(--font-manrope), system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --shadow-card: 0 1px 2px rgba(28, 25, 23, 0.06), 0 2px 8px rgba(28, 25, 23, 0.08);
+  --shadow-pop: 0 12px 32px rgba(28, 25, 23, 0.16);
+}
+
+body {
+  background: var(--color-bg);
+  color: var(--color-text);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}

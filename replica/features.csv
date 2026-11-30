@@ -1,0 +1,25 @@
+feature,area,priority,original,clone,notes
+Home page with rows of homes by city,browse,must,yes,yes,
+Search by destination,search,must,yes,yes,
+Search by dates,search,must,yes,yes,
+Search by guest count,search,must,yes,yes,
+Search results grid with count,search,must,yes,yes,
+Listing card with photo price rating badge,browse,must,yes,yes,
+Listing detail with photos and amenities,listing,must,yes,yes,
+Reserve card with dates guests and total,listing,must,yes,yes,
+All-in price shown before checkout,listing,must,yes,yes,
+Confirm and pay step,booking,must,yes,partial,demo: no payment taken
+Trips list,booking,must,yes,yes,
+Save a home to a wishlist,wishlist,must,yes,yes,
+Filters for price and place type,search,should,yes,yes,
+Map with price pins on results,search,should,yes,partial,"pins by lat/lng, no map tiles"
+Reviews on listing,listing,should,yes,yes,
+Cancel a booking,booking,should,yes,yes,
+Responsive mobile layout,shell,should,yes,yes,
+Log in and sign up,account,should,yes,no,needs /replica-backend
+Carousel arrows on home rows,browse,could,yes,yes,
+Photo gallery viewer,listing,could,yes,no,
+Share a listing,listing,could,yes,no,
+Host tools (create and manage listings),host,could,yes,skip,out of the chosen slice
+Experiences and Services,catalogue,could,yes,skip,partner supply not part of the product you can rebuild
+Real payments and payouts,payments,could,yes,skip,needs own payment provider and compliance

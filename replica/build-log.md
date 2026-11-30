@@ -1,0 +1,19 @@
+# Build log
+
+| ID | date | status | notes |
+| --- | --- | --- | --- |
+| shell | 2026-11-30 | done | header, search form, footer, tokens, seed data (48 listings, 6 cities) |
+| S01 Home | 2026-11-30 | done | city rows with arrows, type chips |
+| S02 Search | 2026-11-30 | partial | filters and empty state done; map is price pins on a grid, no real map tiles |
+| S03 Listing | 2026-11-30 | partial | no full-screen photo viewer, no share |
+| S04 Confirm | 2026-11-30 | partial | demo only: no payment, no login |
+| S05 Trips | 2026-11-30 | done | list, cancel, empty state |
+| S06 Saved | 2026-11-30 | done | one list, not multiple named wishlists |
+| S07 Log in | — | not built | needs /replica-backend |
+
+Known gaps
+- Data layer is fake: listings are seed data, bookings and saved places live in one browser's localStorage.
+- Photos are random placeholders from picsum.photos and do not show the places described.
+- Availability only checks the visitor's own bookings.
+- Tailwind is pinned to 4.1 with a magic-string override because this machine runs Node 20.18; upgrade Node to 22+ and drop both.
+- Checked by hand at 375px and desktop width; no automated tests, no keyboard-only pass, no reference-vs-clone screenshots saved.
