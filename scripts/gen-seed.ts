@@ -1,8 +1,8 @@
 // Writes supabase/seed.sql from the sample listings in lib/data.ts.
 // Compact on purpose (photo links and review text are built in SQL) so it
-// can be pasted into the Supabase SQL editor.
+// can be pasted into the Supabase SQL editor. Photos come from supabase/photos.sql.
 // Run: npx tsx scripts/gen-seed.ts
-import { writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { LISTINGS } from "../lib/data";
 
 const q = (s: string) => `'${s.replace(/'/g, "''")}'`;
@@ -27,7 +27,7 @@ insert into public.listings (id, title, description, place_type, city, area, lat
 select v.id, v.title,
   format('A %s in %s, %s, set up for guests who want to live like they belong here. Fresh linen, a stocked kitchen shelf and a host who answers quickly. The neighbourhood is walkable, with food and transport close by.', lower(v.t), v.area, v.city),
   v.t, v.city, v.area, v.lat, v.lng, v.price, v.cleaning, v.rating, v.reviews, v.top, v.guests, v.bedrooms, v.beds, v.baths, v.amenities::text[],
-  array(select format('https://picsum.photos/seed/sarai-%s-%s/960/720', v.id, n) from generate_series(0, 4) n),
+  '{}'::text[],
   v.host, v.since
 from (values
 ${listingRows.join(",\n")}
@@ -41,6 +41,7 @@ ${reviewRows.join(",\n")}
 ) as v(listing_id, author, rating, b, m)
 where not exists (select 1 from public.reviews r where r.listing_id = v.listing_id);
 
+${readFileSync("supabase/photos.sql", "utf8")}
 commit;
 `;
 writeFileSync("supabase/seed.sql", sql);

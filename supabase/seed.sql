@@ -6,7 +6,7 @@ insert into public.listings (id, title, description, place_type, city, area, lat
 select v.id, v.title,
   format('A %s in %s, %s, set up for guests who want to live like they belong here. Fresh linen, a stocked kitchen shelf and a host who answers quickly. The neighbourhood is walkable, with food and transport close by.', lower(v.t), v.area, v.city),
   v.t, v.city, v.area, v.lat, v.lng, v.price, v.cleaning, v.rating, v.reviews, v.top, v.guests, v.bedrooms, v.beds, v.baths, v.amenities::text[],
-  array(select format('https://picsum.photos/seed/sarai-%s-%s/960/720', v.id, n) from generate_series(0, 4) n),
+  '{}'::text[],
   v.host, v.since
 from (values
 ('mumbai-1','Bright two-room flat near the market','Flat','Mumbai','Bandra West',19.07459,72.87119,9050,700,4.95,13,true,2,1,1,1,'{"Wifi","Kitchen","Air conditioning","Free parking","Washing machine","Workspace","Pool","Balcony","Hot water"}','Dev',2017),
@@ -257,5 +257,22 @@ from (values
 ('manali-8','Sara',5,5,4)
 ) as v(listing_id, author, rating, b, m)
 where not exists (select 1 from public.reviews r where r.listing_id = v.listing_id);
+
+-- Real home photos for the sample listings (Unsplash, free licence, hotlinked).
+-- Villas and homes get an outside cover; flats and rooms an interior one.
+-- Safe to run more than once. scripts/gen-seed.ts appends this to seed.sql.
+with p as (select
+array['1512917774080-9991f1c4c750','1613553474179-e1eda3ea5734','1613553483056-c8cb4c5d2a7b','1564013799919-ab600027ffc6','1580587771525-78b9dba3b914','1568605114967-8130f3a36994','1605276374104-dee2a0ed3cd6','1592595896616-c37162298647','1494526585095-c41746248156','1570129477492-45c003edd2be','1605146769289-440113cc3d00','1523217582562-09d0def993a6','1583608205776-bfd35f0d9f83','1598228723793-52759bba239c','1600596542815-ffad4c1539a9','1602774895672-b553538bceb9','1601002257790-ebe0966a85ae','1584738766473-61c083514bf4','1628624747186-a941c476b7ef'] ext,
+array['1621626806480-53591486f446','1601760561441-16420502c7e0','1643266421634-467f26f84b56','1661069543196-9712dc126a91','1505843694770-3461f546bd8f','1601086540476-7d9fa9dd6023','1505576391880-b3f9d713dc4f','1512918728675-ed5a9ecdebfd','1668277156357-3e174dff9f1a','1720161263981-84281892ee4b','1712762139331-e29753380de3','1601221998768-c0cdf463a393','1698335443108-1cc66059fe32','1521783593447-5702b9bfd267','1560448076-957f79776e95','1630699375895-fe5996d163ee','1629042306541-85e77116aed3','1665249934445-1de680641f50','1630699144919-681cf308ae82','1600493505873-cddd69453072','1613575831056-0acd5da8f085','1630699294897-723e02620662','1629042306547-c1d7c6c85ffa','1629042306558-7d1e15cc02fa','1612419299101-6c294dc2901d','1630699144867-37acec97df5a','1629042306548-afec37a5e46b','1663756915301-2ba688e078cf','1583847268964-b28dc8f51f92'] inn,
+array['1536349788264-1b816db3cc13','1615874959474-d609969a20ed','1556020685-ae41abfc9365','1531835551805-16d864c8d311','1618220179428-22790b461013','1616486029423-aaa4789e8c9a','1505693416388-ac5ce068fe85','1618221118493-9cfa1a1c00da','1616594039964-ae9021a400a0','1595526114035-0d45ed16cfbf','1540518614846-7eded433c457','1566665797739-1674de7a421a','1560185893-a55cbc8c57e8','1522771739844-6a9f6d5f14af'] bed),
+r as (select id, place_type, (row_number() over (order by id) - 1)::int n from public.listings),
+pick as (select r.id, array[
+  case when r.place_type in ('Villa','Home') then p.ext[1 + r.n % 19] else p.inn[1 + (2*r.n + 11) % 29] end,
+  p.inn[1 + (2*r.n) % 29], p.bed[1 + r.n % 14], p.inn[1 + (2*r.n + 1) % 29], p.bed[1 + (r.n + 7) % 14]] ids
+  from r, p)
+update public.listings l
+set photos = array(select 'https://images.unsplash.com/photo-' || x || '?auto=format&fit=crop&w=960&q=70' from unnest(pick.ids) x),
+    updated_at = now()
+from pick where pick.id = l.id;
 
 commit;

@@ -9,7 +9,7 @@ import { money, nightsBetween, tripQuery } from "@/lib/format";
 type Params = { where?: string; in?: string; out?: string; guests?: string; type?: string; max?: string };
 
 const PRICE_CAPS = [3000, 6000, 10000, 20000];
-const select = "h-10 rounded-full border border-border-input bg-bg px-3 text-sm";
+const select = "h-10 rounded-full border border-border bg-bg px-4 text-sm font-medium hover:border-text";
 
 export default async function SearchPage({ searchParams }: { searchParams: Promise<Params> }) {
   const p = await searchParams;
@@ -27,11 +27,11 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   const place = p.where?.trim();
 
   return (
-    <div className="pt-6">
+    <div className="shell pt-6">
       <div className="flex flex-wrap items-center gap-3">
-        <h1 className="text-xl font-bold">
-          {results.length} {results.length === 1 ? "place" : "places"}
-          {place ? ` matching “${place}”` : " to stay"}
+        <h1 className="text-lg font-semibold">
+          {results.length} {results.length === 1 ? "home" : "homes"}
+          {place ? ` in ${place}` : ""}
         </h1>
         <form action="/s" className="ml-auto flex flex-wrap items-center gap-2">
           {(["where", "in", "out", "guests"] as const).map((k) => p[k] && <input key={k} type="hidden" name={k} value={p[k]} />)}
@@ -56,7 +56,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
               ))}
             </select>
           </label>
-          <button type="submit" className="h-10 rounded-full bg-text px-4 text-sm font-bold text-bg">
+          <button type="submit" className="h-10 rounded-full bg-text px-5 text-sm font-semibold text-bg hover:bg-black">
             Apply
           </button>
         </form>
@@ -71,8 +71,8 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
           href="/s"
         />
       ) : (
-        <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_22rem] xl:grid-cols-[1fr_28rem]">
-          <div className="grid grid-cols-1 gap-x-5 gap-y-8 sm:grid-cols-2 xl:grid-cols-3">
+        <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_24rem] xl:grid-cols-[1fr_32rem]">
+          <div className="grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 2xl:grid-cols-3">
             {results.map((l) => (
               <ListingCard key={l.id} listing={l} nights={nights} query={query} saved={saved.includes(l.id)} />
             ))}
@@ -91,15 +91,15 @@ function MapPanel({ listings, query }: { listings: Listing[]; query: string }) {
   const [minLat, maxLat, minLng, maxLng] = [Math.min(...lats), Math.max(...lats), Math.min(...lngs), Math.max(...lngs)];
   const pos = (v: number, min: number, max: number) => (max === min ? 50 : 8 + ((v - min) / (max - min)) * 84);
   return (
-    <aside aria-label="Where these places are" className="sticky top-28 hidden h-[calc(100vh-9rem)] overflow-hidden rounded-2xl border border-border bg-surface lg:block">
-      <div className="absolute inset-0 bg-[linear-gradient(var(--color-border)_1px,transparent_1px),linear-gradient(90deg,var(--color-border)_1px,transparent_1px)] bg-[size:3rem_3rem]" />
+    <aside aria-label="Where these places are" className="sticky top-6 hidden h-[calc(100vh-3rem)] overflow-hidden rounded-2xl border border-border bg-[#e8efe9] lg:block">
+      <div className="absolute inset-0 bg-[linear-gradient(#d6e0d8_1px,transparent_1px),linear-gradient(90deg,#d6e0d8_1px,transparent_1px)] bg-[size:4rem_4rem]" />
       {listings.map((l) => (
         <Link
           key={l.id}
           href={`/rooms/${l.id}${query}`}
           title={`${l.type} in ${l.area}, ${l.city}`}
           style={{ left: `${pos(l.lng, minLng, maxLng)}%`, top: `${100 - pos(l.lat, minLat, maxLat)}%` }}
-          className="absolute -translate-x-1/2 -translate-y-1/2 rounded-full bg-bg px-2.5 py-1 text-xs font-bold shadow-card hover:z-10 hover:bg-text hover:text-bg focus-visible:z-10"
+          className="absolute -translate-x-1/2 -translate-y-1/2 rounded-full bg-bg px-3 py-1.5 text-sm font-semibold shadow-pill transition-transform hover:z-10 hover:scale-110 hover:bg-text hover:text-bg focus-visible:z-10"
         >
           {money(l.pricePerNight)}
         </Link>

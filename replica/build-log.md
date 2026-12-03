@@ -27,3 +27,10 @@ Known gaps
 | S04 Confirm | partial | booking written by `create_booking()` in the database; still no payment |
 
 Harder than expected: the Supabase CLI sign-in had expired, so the schema and seed were applied through the dashboard SQL editor.
+
+## 2026-12-04 — redesign closer to the reference layout
+
+- Layout now follows the reference's patterns: category tabs in the header, pill search bar with a round search button, an account menu, a "Destinations for you" row, dense scrolling rows of square photo cards, a listing page with a 1+4 photo grid and a bordered reserve card, a phone tab bar and a phone reserve bar.
+- Kept Sarai's own name, archway logo, Inter font, rose colour and wording ("Loved by guests"), so nothing of the original brand is copied.
+- Sample photos: real home photos from Unsplash (free licence), assigned in `supabase/photos.sql`, applied to the live database and appended to `seed.sql`.
+- Contrast checked: input border darkened to #8a8a8a (3.45:1); text, accent and button gradient pass 4.5:1.

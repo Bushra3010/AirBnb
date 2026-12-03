@@ -6,7 +6,7 @@ import { cancelStay } from "@/app/actions";
 function Submit() {
   const { pending } = useFormStatus();
   return (
-    <button type="submit" disabled={pending} className="h-10 rounded-full border border-border-input px-4 text-sm font-bold hover:bg-surface disabled:opacity-60">
+    <button type="submit" disabled={pending} className="h-10 rounded-lg border border-text px-4 text-sm font-semibold hover:bg-surface disabled:opacity-60">
       {pending ? "Cancelling…" : "Cancel stay"}
     </button>
   );
