@@ -38,6 +38,17 @@ const AMENITY_ICONS: Record<string, LucideIcon> = {
   "Power backup": BatteryCharging,
 };
 
+// Wide screens show up to 5 photos in a 4x2 grid: one big, the rest around it.
+// Places added in the admin panel can have fewer, so the grid adapts.
+function photoCell(i: number, count: number) {
+  if (i > 4) return "md:hidden";
+  if (count === 1) return "md:col-span-4 md:row-span-2";
+  if (count === 2) return "md:col-span-2 md:row-span-2";
+  if (i === 0) return "md:col-span-2 md:row-span-2";
+  if (count === 3 || (count === 4 && i === 1)) return "md:col-span-2";
+  return "";
+}
+
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
 function Stars({ value }: { value: number }) {
@@ -87,7 +98,7 @@ export default async function ListingPage({
             key={src}
             src={src}
             alt={`${listing.title}, photo ${i + 1} of ${listing.photos.length}`}
-            className={`aspect-[4/3] w-full shrink-0 snap-center bg-surface object-cover transition hover:brightness-90 md:aspect-auto md:size-full ${i === 0 ? "md:col-span-2 md:row-span-2" : ""}`}
+            className={`aspect-[4/3] w-full shrink-0 snap-center bg-surface object-cover transition hover:brightness-90 md:aspect-auto md:size-full ${photoCell(i, listing.photos.length)}`}
           />
         ))}
       </div>
@@ -119,7 +130,13 @@ export default async function ListingPage({
             ) : (
               <p className="mt-2 flex items-center gap-1 font-semibold">
                 <Star aria-hidden className="size-4 fill-text" />
-                {listing.rating.toFixed(2)} · <span className="underline">{plural(listing.reviewCount, "review")}</span>
+                {listing.reviewCount > 0 ? (
+                  <>
+                    {listing.rating.toFixed(2)} · <span className="underline">{plural(listing.reviewCount, "review")}</span>
+                  </>
+                ) : (
+                  "New · No reviews yet"
+                )}
               </p>
             )}
           </section>
@@ -154,7 +171,7 @@ export default async function ListingPage({
           <section>
             <h2 className="flex items-center gap-2 text-[22px] font-semibold">
               <Star aria-hidden className="size-5 fill-text" />
-              {listing.rating.toFixed(2)} · {plural(listing.reviewCount, "review")}
+              {listing.reviewCount > 0 ? `${listing.rating.toFixed(2)} · ${plural(listing.reviewCount, "review")}` : "No reviews yet"}
             </h2>
             {listing.reviews.length === 0 && <p className="mt-4 text-muted">No reviews yet.</p>}
             <ul className="mt-8 grid gap-x-16 gap-y-10 md:grid-cols-2">

@@ -22,8 +22,14 @@ export default function ListingCard({
   const rating = (
     <span className="inline-flex items-center gap-1">
       <Star aria-hidden className="size-3 fill-text" />
-      <span className="sr-only">Rated</span>
-      {listing.rating.toFixed(2)}
+      {listing.reviewCount > 0 ? (
+        <>
+          <span className="sr-only">Rated</span>
+          {listing.rating.toFixed(2)}
+        </>
+      ) : (
+        "New"
+      )}
     </span>
   );
   return (

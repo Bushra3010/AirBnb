@@ -47,7 +47,7 @@ const TITLES: Record<PlaceType, string[]> = {
   Room: ["Private room in a heritage house", "Rooftop room with a morning view", "Simple room, great host, great chai", "Corner room with its own entrance"],
 };
 
-const AMENITIES = ["Wifi", "Kitchen", "Air conditioning", "Free parking", "Washing machine", "Workspace", "Pool", "Balcony", "Breakfast", "Pets welcome", "Hot water", "Power backup"];
+export const AMENITIES = ["Wifi", "Kitchen", "Air conditioning", "Free parking", "Washing machine", "Workspace", "Pool", "Balcony", "Breakfast", "Pets welcome", "Hot water", "Power backup"];
 
 const HOSTS = ["Anika", "Rohan", "Meher", "Kabir", "Tara", "Dev", "Ira", "Sameer"];
 

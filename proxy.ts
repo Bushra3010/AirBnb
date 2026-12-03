@@ -3,7 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 
 // Refreshes the Supabase session cookie on every page request, and sends
 // signed-out visitors on private pages to the login page.
-const PRIVATE = ["/trips", "/wishlists", "/book", "/account"];
+const PRIVATE = ["/trips", "/wishlists", "/book", "/account", "/admin"];
 
 export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });

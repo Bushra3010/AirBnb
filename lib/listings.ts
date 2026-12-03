@@ -3,6 +3,8 @@ import type { Listing, PlaceType } from "./data";
 import { createClient, getUserId } from "./supabase/server";
 
 // Server-side data layer. Screens call these and nothing else.
+// Public lists filter on published themselves: admins can read hidden places
+// (see the admin policies), and those must not leak into browse and search.
 
 type Row = {
   id: string;
@@ -64,7 +66,7 @@ function fail(what: string, error: { message: string }): never {
 
 export async function getAllListings() {
   const supabase = await createClient();
-  const { data, error } = await supabase.from("listings").select(CARD_COLUMNS).order("city").order("id");
+  const { data, error } = await supabase.from("listings").select(CARD_COLUMNS).eq("published", true).order("city").order("id");
   if (error) fail("listings", error);
   return (data as Row[]).map(toListing);
 }
@@ -73,7 +75,7 @@ export type SearchQuery = { where?: string; guests?: number; type?: string; max?
 
 export async function searchListings(q: SearchQuery) {
   const supabase = await createClient();
-  let query = supabase.from("listings").select(CARD_COLUMNS);
+  let query = supabase.from("listings").select(CARD_COLUMNS).eq("published", true);
   const where = q.where?.trim().replace(/[%_,()]/g, "");
   if (where) query = query.or(`city.ilike.%${where}%,area.ilike.%${where}%`);
   if (q.guests) query = query.gte("max_guests", q.guests);
@@ -98,7 +100,7 @@ export async function getListing(id: string) {
 export async function getListingsByIds(ids: string[]) {
   if (ids.length === 0) return [];
   const supabase = await createClient();
-  const { data, error } = await supabase.from("listings").select(CARD_COLUMNS).in("id", ids);
+  const { data, error } = await supabase.from("listings").select(CARD_COLUMNS).eq("published", true).in("id", ids);
   if (error) fail("listings", error);
   return (data as Row[]).map(toListing);
 }

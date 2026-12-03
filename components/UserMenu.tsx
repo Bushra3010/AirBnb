@@ -8,7 +8,7 @@ import { logOut } from "@/app/actions";
 
 const item = "block w-full px-4 py-3 text-left text-sm hover:bg-surface";
 
-export default function UserMenu({ user }: { user: { email: string; name: string } | null }) {
+export default function UserMenu({ user, admin = false }: { user: { email: string; name: string } | null; admin?: boolean }) {
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
@@ -58,6 +58,14 @@ export default function UserMenu({ user }: { user: { email: string; name: string
               <Link role="menuitem" href="/wishlists" className={`${item} font-semibold`}>
                 Wishlists
               </Link>
+              {admin && (
+                <>
+                  <hr className="my-2 border-border" />
+                  <Link role="menuitem" href="/admin" className={item}>
+                    Admin: manage places
+                  </Link>
+                </>
+              )}
               <hr className="my-2 border-border" />
               <form action={logOut}>
                 <button role="menuitem" type="submit" className={item}>

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
+import { isAdmin } from "@/lib/admin";
 import { getUser } from "@/lib/supabase/server";
 import CategoryTabs from "./CategoryTabs";
 import Logo from "./Logo";
@@ -8,7 +9,7 @@ import SearchBar from "./SearchBar";
 import UserMenu from "./UserMenu";
 
 export default async function Header() {
-  const user = await getUser();
+  const [user, admin] = await Promise.all([getUser(), isAdmin()]);
   return (
     <>
       <header className="z-40 border-b border-border bg-gradient-to-b from-bg to-surface">
@@ -23,7 +24,7 @@ export default async function Header() {
             <Link href="/trips" className="rounded-full px-4 py-3 text-sm font-semibold hover:bg-hover">
               Your trips
             </Link>
-            <UserMenu user={user ? { email: user.email ?? "", name: user.name } : null} />
+            <UserMenu user={user ? { email: user.email ?? "", name: user.name } : null} admin={admin} />
           </div>
           <div className="w-full md:hidden">
             <Suspense fallback={<div className="h-14 rounded-full border border-border" />}>
