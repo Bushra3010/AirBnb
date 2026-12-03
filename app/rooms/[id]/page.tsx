@@ -2,14 +2,10 @@ import { notFound } from "next/navigation";
 import { Award, Check, MapPin, Star } from "lucide-react";
 import HeartButton from "@/components/HeartButton";
 import ReserveCard from "@/components/ReserveCard";
-import { getListing, LISTINGS } from "@/lib/data";
-
-export function generateStaticParams() {
-  return LISTINGS.map((l) => ({ id: l.id }));
-}
+import { getBookedRanges, getListing, getSavedIds } from "@/lib/listings";
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
-  const listing = getListing((await params).id);
+  const listing = await getListing((await params).id);
   return { title: listing ? `${listing.title} · Sarai` : "Not found · Sarai" };
 }
 
@@ -20,9 +16,9 @@ export default async function ListingPage({
   params: Promise<{ id: string }>;
   searchParams: Promise<{ in?: string; out?: string; guests?: string }>;
 }) {
-  const listing = getListing((await params).id);
+  const listing = await getListing((await params).id);
   if (!listing) notFound();
-  const sp = await searchParams;
+  const [sp, booked, saved] = await Promise.all([searchParams, getBookedRanges(listing.id), getSavedIds()]);
 
   return (
     <article className="pt-6">
@@ -40,7 +36,7 @@ export default async function ListingPage({
             </span>
           </p>
         </div>
-        <HeartButton id={listing.id} title={listing.title} className="border border-border" />
+        <HeartButton id={listing.id} title={listing.title} saved={saved.includes(listing.id)} className="border border-border" />
       </div>
 
       <div className="mt-5 grid gap-2 overflow-hidden rounded-2xl sm:grid-cols-4 sm:grid-rows-2">
@@ -91,6 +87,7 @@ export default async function ListingPage({
           </section>
           <section>
             <h2 className="text-xl font-bold">What guests said</h2>
+            {listing.reviews.length === 0 && <p className="mt-2 text-muted">No reviews yet.</p>}
             <ul className="mt-4 grid gap-6 sm:grid-cols-2">
               {listing.reviews.map((r, i) => (
                 <li key={i}>
@@ -105,7 +102,7 @@ export default async function ListingPage({
           </section>
         </div>
         <div>
-          <ReserveCard listing={listing} initial={{ checkIn: sp.in ?? "", checkOut: sp.out ?? "", guests: Number(sp.guests) || 1 }} />
+          <ReserveCard listing={listing} booked={booked} initial={{ checkIn: sp.in ?? "", checkOut: sp.out ?? "", guests: Number(sp.guests) || 1 }} />
         </div>
       </div>
     </article>

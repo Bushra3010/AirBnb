@@ -1,24 +1,28 @@
-"use client";
-
 import Link from "next/link";
 import { Luggage } from "lucide-react";
+import CancelStayButton from "@/components/CancelStayButton";
 import Empty from "@/components/Empty";
-import { getListing } from "@/lib/data";
 import { formatDate, money } from "@/lib/format";
-import { cancelBooking, useBookings } from "@/lib/store";
+import { getMyBookings } from "@/lib/listings";
 
-export default function TripsPage() {
-  const bookings = useBookings();
+export const metadata = { title: "Your trips · Sarai" };
+
+export default async function TripsPage({ searchParams }: { searchParams: Promise<{ new?: string }> }) {
+  const [bookings, { new: newId }] = await Promise.all([getMyBookings(), searchParams]);
   return (
     <div className="mx-auto max-w-3xl pt-6">
       <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">Your trips</h1>
+      {newId && bookings.some((b) => b.id === newId) && (
+        <p role="status" className="mt-4 rounded-2xl bg-surface px-4 py-3 text-sm font-semibold text-success">
+          You&apos;re booked. Your stay is below.
+        </p>
+      )}
       {bookings.length === 0 ? (
         <Empty icon={<Luggage aria-hidden className="size-6" />} title="No trips yet" body="When you reserve a place, it shows up here with its dates and total." />
       ) : (
         <ul className="mt-6 space-y-4">
           {bookings.map((b) => {
-            const l = getListing(b.listingId);
-            if (!l) return null;
+            const l = b.listing;
             const cancelled = b.status === "cancelled";
             return (
               <li key={b.id} className="flex flex-col gap-4 rounded-2xl border border-border p-4 sm:flex-row">
@@ -36,17 +40,7 @@ export default function TripsPage() {
                     {formatDate(b.checkIn)} to {formatDate(b.checkOut)} · {b.guests} {b.guests === 1 ? "guest" : "guests"} · {money(b.total)}
                   </p>
                 </div>
-                {!cancelled && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (window.confirm(`Cancel your stay at "${l.title}"?`)) cancelBooking(b.id);
-                    }}
-                    className="h-10 self-start rounded-full border border-border-input px-4 text-sm font-bold hover:bg-surface"
-                  >
-                    Cancel stay
-                  </button>
-                )}
+                {!cancelled && <CancelStayButton id={b.id} title={l.title} />}
               </li>
             );
           })}

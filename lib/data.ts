@@ -117,20 +117,3 @@ function build(): Listing[] {
 export const LISTINGS: Listing[] = build();
 export const CITY_NAMES = CITIES.map((c) => c.city);
 export const PLACE_TYPES = TYPES;
-
-export function getListing(id: string) {
-  return LISTINGS.find((l) => l.id === id);
-}
-
-export type SearchQuery = { where?: string; guests?: number; type?: string; max?: number };
-
-export function searchListings(q: SearchQuery) {
-  const where = q.where?.trim().toLowerCase();
-  return LISTINGS.filter(
-    (l) =>
-      (!where || l.city.toLowerCase().includes(where) || l.area.toLowerCase().includes(where)) &&
-      (!q.guests || l.maxGuests >= q.guests) &&
-      (!q.type || l.type === q.type) &&
-      (!q.max || l.pricePerNight <= q.max),
-  );
-}

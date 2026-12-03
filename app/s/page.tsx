@@ -2,7 +2,8 @@ import Link from "next/link";
 import { SearchX, SlidersHorizontal } from "lucide-react";
 import Empty from "@/components/Empty";
 import ListingCard from "@/components/ListingCard";
-import { PLACE_TYPES, searchListings, type Listing } from "@/lib/data";
+import { PLACE_TYPES, type Listing } from "@/lib/data";
+import { getSavedIds, searchListings } from "@/lib/listings";
 import { money, nightsBetween, tripQuery } from "@/lib/format";
 
 type Params = { where?: string; in?: string; out?: string; guests?: string; type?: string; max?: string };
@@ -13,12 +14,15 @@ const select = "h-10 rounded-full border border-border-input bg-bg px-3 text-sm"
 export default async function SearchPage({ searchParams }: { searchParams: Promise<Params> }) {
   const p = await searchParams;
   const nights = nightsBetween(p.in, p.out);
-  const results = searchListings({
+  const [results, saved] = await Promise.all([
+    searchListings({
     where: p.where,
     guests: Number(p.guests) || undefined,
     type: p.type || undefined,
     max: Number(p.max) || undefined,
-  });
+    }),
+    getSavedIds(),
+  ]);
   const query = tripQuery(p);
   const place = p.where?.trim();
 
@@ -70,7 +74,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
         <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_22rem] xl:grid-cols-[1fr_28rem]">
           <div className="grid grid-cols-1 gap-x-5 gap-y-8 sm:grid-cols-2 xl:grid-cols-3">
             {results.map((l) => (
-              <ListingCard key={l.id} listing={l} nights={nights} query={query} />
+              <ListingCard key={l.id} listing={l} nights={nights} query={query} saved={saved.includes(l.id)} />
             ))}
           </div>
           <MapPanel listings={results} query={query} />

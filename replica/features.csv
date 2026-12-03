@@ -8,7 +8,7 @@ Listing card with photo price rating badge,browse,must,yes,yes,
 Listing detail with photos and amenities,listing,must,yes,yes,
 Reserve card with dates guests and total,listing,must,yes,yes,
 All-in price shown before checkout,listing,must,yes,yes,
-Confirm and pay step,booking,must,yes,partial,demo: no payment taken
+Confirm and pay step,booking,must,yes,partial,booking saved in Supabase; no payment yet
 Trips list,booking,must,yes,yes,
 Save a home to a wishlist,wishlist,must,yes,yes,
 Filters for price and place type,search,should,yes,yes,
@@ -16,7 +16,7 @@ Map with price pins on results,search,should,yes,partial,"pins by lat/lng, no ma
 Reviews on listing,listing,should,yes,yes,
 Cancel a booking,booking,should,yes,yes,
 Responsive mobile layout,shell,should,yes,yes,
-Log in and sign up,account,should,yes,no,needs /replica-backend
+Log in and sign up,account,should,yes,yes,Supabase email + password
 Carousel arrows on home rows,browse,could,yes,yes,
 Photo gallery viewer,listing,could,yes,no,
 Share a listing,listing,could,yes,no,

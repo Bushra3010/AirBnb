@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useState } from "react";
 import type { Listing } from "@/lib/data";
 import { money, nightsBetween, quote, tripQuery } from "@/lib/format";
-import { isAvailable, useBookings } from "@/lib/store";
 
 const input = "mt-1 h-11 w-full rounded-lg border border-border-input bg-bg px-3 text-sm";
 
@@ -34,18 +33,19 @@ export function PriceLines({ listing, nights }: { listing: Listing; nights: numb
   );
 }
 
-export default function ReserveCard({ listing, initial }: { listing: Listing; initial: { checkIn: string; checkOut: string; guests: number } }) {
+type Range = { checkIn: string; checkOut: string };
+
+export default function ReserveCard({ listing, booked, initial }: { listing: Listing; booked: Range[]; initial: { checkIn: string; checkOut: string; guests: number } }) {
   const [checkIn, setCheckIn] = useState(initial.checkIn);
   const [checkOut, setCheckOut] = useState(initial.checkOut);
   const [guests, setGuests] = useState(Math.min(Math.max(initial.guests, 1), listing.maxGuests));
-  const bookings = useBookings();
   const today = new Date().toISOString().slice(0, 10);
   const nights = nightsBetween(checkIn, checkOut);
 
   let problem = "";
   if (checkIn && checkOut && nights === 0) problem = "Check-out has to be after check-in.";
   else if (checkIn && checkIn < today) problem = "Check-in can't be in the past.";
-  else if (nights > 0 && !isAvailable(bookings, listing.id, checkIn, checkOut)) problem = "You already hold these dates here. Pick other dates.";
+  else if (nights > 0 && booked.some((b) => checkIn < b.checkOut && checkOut > b.checkIn)) problem = "Some of these nights are already taken. Try other dates.";
   const ready = nights > 0 && !problem;
 
   return (
@@ -94,6 +94,12 @@ export default function ReserveCard({ listing, initial }: { listing: Listing; in
         </div>
       )}
       <p className="mt-4 text-center text-xs text-muted">Nothing is charged until you confirm.</p>
+      {booked.length > 0 && (
+        <p className="mt-2 text-center text-xs text-muted">
+          Taken: {booked.slice(0, 4).map((b) => `${b.checkIn.slice(5)} to ${b.checkOut.slice(5)}`).join(", ")}
+          {booked.length > 4 ? " and more" : ""}
+        </p>
+      )}
     </div>
   );
 }

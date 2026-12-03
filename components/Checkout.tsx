@@ -1,35 +1,21 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useActionState } from "react";
 import { CalendarX, ChevronLeft, ShieldCheck } from "lucide-react";
+import { reserve, type FormState } from "@/app/actions";
 import type { Listing } from "@/lib/data";
-import { formatDate, nightsBetween, quote, tripQuery } from "@/lib/format";
-import { createBooking } from "@/lib/store";
+import { formatDate, nightsBetween, tripQuery } from "@/lib/format";
 import Empty from "./Empty";
 import { PriceLines } from "./ReserveCard";
 
 export default function Checkout({ listing, checkIn, checkOut, guests }: { listing: Listing; checkIn: string; checkOut: string; guests: number }) {
-  const router = useRouter();
-  const [error, setError] = useState("");
-  const [busy, setBusy] = useState(false);
+  const [state, action, pending] = useActionState<FormState, FormData>(reserve, {});
   const nights = nightsBetween(checkIn, checkOut);
   const back = `/rooms/${listing.id}${tripQuery({ in: checkIn, out: checkOut, guests })}`;
 
   if (!nights) {
     return <Empty icon={<CalendarX aria-hidden className="size-6" />} title="Those dates don't work" body="Go back to the listing and pick a check-in and a later check-out." cta="Back to the listing" href={back} />;
-  }
-
-  function confirm() {
-    setBusy(true);
-    const booking = createBooking({ listingId: listing.id, checkIn, checkOut, guests, total: quote(listing, nights).total });
-    if (!booking) {
-      setBusy(false);
-      setError("These dates overlap a stay you already hold here. Go back and pick other dates.");
-      return;
-    }
-    router.push(`/trips?new=${booking.id}`);
   }
 
   return (
@@ -57,22 +43,25 @@ export default function Checkout({ listing, checkIn, checkOut, guests }: { listi
             <h2 className="font-bold">Payment</h2>
             <p className="flex items-start gap-2 text-sm text-muted">
               <ShieldCheck aria-hidden className="mt-0.5 size-4 shrink-0 text-success" />
-              This is a demo. No card is asked for and no money moves when you confirm.
+              Online payment isn&apos;t switched on yet. Confirming holds the dates; no card is asked for.
             </p>
           </div>
-          <div>
-            <p role="alert" className="min-h-5 text-sm font-semibold text-danger">
-              {error}
+          <form action={action}>
+            <input type="hidden" name="listingId" value={listing.id} />
+            <input type="hidden" name="checkIn" value={checkIn} />
+            <input type="hidden" name="checkOut" value={checkOut} />
+            <input type="hidden" name="guests" value={guests} />
+            <p role="alert" className="min-h-5 pt-4 text-sm font-semibold text-danger">
+              {state.error}
             </p>
             <button
-              type="button"
-              onClick={confirm}
-              disabled={busy}
+              type="submit"
+              disabled={pending}
               className="mt-2 w-full rounded-full bg-accent py-3 font-bold text-on-accent hover:bg-accent-hover disabled:opacity-60"
             >
-              {busy ? "Confirming…" : "Confirm reservation"}
+              {pending ? "Confirming…" : "Confirm reservation"}
             </button>
-          </div>
+          </form>
         </section>
         <aside className="h-fit rounded-2xl border border-border p-5">
           <div className="flex gap-4">

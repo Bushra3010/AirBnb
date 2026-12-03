@@ -17,3 +17,13 @@ Known gaps
 - Availability only checks the visitor's own bookings.
 - Tailwind is pinned to 4.1 with a magic-string override because this machine runs Node 20.18; upgrade Node to 22+ and drop both.
 - Checked by hand at 375px and desktop width; no automated tests, no keyboard-only pass, no reference-vs-clone screenshots saved.
+
+## 2026-12-04: Supabase backend
+
+| ID | status | notes |
+| --- | --- | --- |
+| S07 Log in | done | email + password, confirmation link, log out |
+| data layer | done | listings, reviews, bookings, saved places in Supabase; localStorage store removed |
+| S04 Confirm | partial | booking written by `create_booking()` in the database; still no payment |
+
+Harder than expected: the Supabase CLI sign-in had expired, so the schema and seed were applied through the dashboard SQL editor.

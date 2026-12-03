@@ -4,7 +4,7 @@ import type { Listing } from "@/lib/data";
 import { money, quote } from "@/lib/format";
 import HeartButton from "./HeartButton";
 
-export default function ListingCard({ listing, nights = 0, query = "" }: { listing: Listing; nights?: number; query?: string }) {
+export default function ListingCard({ listing, nights = 0, query = "", saved = false }: { listing: Listing; nights?: number; query?: string; saved?: boolean }) {
   const price = nights ? `${money(quote(listing, nights).total)} total` : `${money(listing.pricePerNight)} a night`;
   return (
     <article className="group relative">
@@ -40,7 +40,7 @@ export default function ListingCard({ listing, nights = 0, query = "" }: { listi
           {nights > 0 && <span className="text-muted"> · {nights} {nights === 1 ? "night" : "nights"}</span>}
         </p>
       </Link>
-      <HeartButton id={listing.id} title={listing.title} className="absolute right-3 top-3" />
+      <HeartButton id={listing.id} title={listing.title} saved={saved} className="absolute right-3 top-3" />
     </article>
   );
 }

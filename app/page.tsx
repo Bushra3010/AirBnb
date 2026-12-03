@@ -1,7 +1,8 @@
 import Link from "next/link";
 import CardRow from "@/components/CardRow";
 import ListingCard from "@/components/ListingCard";
-import { CITY_NAMES, LISTINGS, PLACE_TYPES } from "@/lib/data";
+import { PLACE_TYPES } from "@/lib/data";
+import { getAllListings, getSavedIds } from "@/lib/listings";
 
 const HEADINGS: Record<string, string> = {
   Mumbai: "By the sea in Mumbai",
@@ -12,7 +13,9 @@ const HEADINGS: Record<string, string> = {
   Manali: "Mountain air in Manali",
 };
 
-export default function Home() {
+export default async function Home() {
+  const [listings, saved] = await Promise.all([getAllListings(), getSavedIds()]);
+  const cities = [...new Set(listings.map((l) => l.city))];
   return (
     <>
       <section className="pt-8">
@@ -28,11 +31,14 @@ export default function Home() {
           ))}
         </ul>
       </section>
-      {CITY_NAMES.map((city) => (
-        <CardRow key={city} title={HEADINGS[city] ?? city} href={`/s?where=${city}`}>
-          {LISTINGS.filter((l) => l.city === city).map((l) => (
-            <ListingCard key={l.id} listing={l} />
-          ))}
+      {cities.length === 0 && <p className="mt-10 text-muted">No places are listed yet.</p>}
+      {cities.map((city) => (
+        <CardRow key={city} title={HEADINGS[city] ?? `Stays in ${city}`} href={`/s?where=${city}`}>
+          {listings
+            .filter((l) => l.city === city)
+            .map((l) => (
+              <ListingCard key={l.id} listing={l} saved={saved.includes(l.id)} />
+            ))}
         </CardRow>
       ))}
     </>
